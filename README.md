@@ -27,6 +27,6 @@ var Token = `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJoYXNoIjoiNTk5NDQ3MWFiYjAxMT
 
 ## Инструкция по сборке и запуску проекта через докер:
 docker build -t todo .
-docker run -d -p 7540:7540 -v "//$(pwd)/data:/app/data" todo
+docker run -d -p 7540:7540 --env-file .env -v "//$(pwd)/data:/app/data" todo
 
 После запуска открыть: http://localhost:7540

@@ -8,44 +8,44 @@ import (
 
 func doneTaskHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
-		writeJson(w, struct {
-			ERROR string `json:"error"`
-		}{ERROR: "Метод не поддерживается"})
+		writeJson(w, http.StatusMethodNotAllowed, ErrorResponse{
+			Error: "Метод не поддерживается",
+		})
 		return
 	}
 	id := r.FormValue("id")
 	if id == "" {
-		writeJson(w, struct {
-			ERROR string `json:"error"`
-		}{ERROR: "Не указан индентификатор"})
+		writeJson(w, http.StatusMethodNotAllowed, ErrorResponse{
+			Error: "Не указан id",
+		})
 		return
 	}
 	task, err := db.GetTask(id)
 	if err != nil {
-		writeError(w, err)
+		writeError(w, http.StatusInternalServerError, err)
 		return
 	}
 
 	if task.Repeat == "" {
 		err := db.DeleteTask(id)
 		if err != nil {
-			writeError(w, err)
+			writeError(w, http.StatusInternalServerError, err)
 			return
 		}
-		writeJson(w, struct{}{})
+		writeJson(w, http.StatusOK, struct{}{})
 		return
 	}
 
 	now := time.Now()
 	next, err := NextDate(now, task.Date, task.Repeat)
 	if err != nil {
-		writeError(w, err)
+		writeError(w, http.StatusInternalServerError, err)
 		return
 	}
 	err = db.UpdateDate(next, id)
 	if err != nil {
-		writeError(w, err)
+		writeError(w, http.StatusInternalServerError, err)
 		return
 	}
-	writeJson(w, struct{}{})
+	writeJson(w, http.StatusOK, struct{}{})
 }

@@ -1,16 +1,21 @@
 package api
 
 import (
+	"log"
 	"net/http"
 	"time"
 )
 
-func Init() {
+type ErrorResponse struct {
+	Error string `json:"error"`
+}
+
+func Init(pass, secret string) {
 	http.HandleFunc("/api/nextdate", nextDateHandle)
-	http.HandleFunc("/api/task", auth(taskHandler))
-	http.HandleFunc("/api/tasks", auth(tasksHandler))
-	http.HandleFunc("/api/task/done", auth(doneTaskHandler))
-	http.HandleFunc("/api/signin", singinHandler)
+	http.HandleFunc("/api/task", auth(pass, secret, taskRouter))
+	http.HandleFunc("/api/tasks", auth(pass, secret, tasksHandler))
+	http.HandleFunc("/api/task/done", auth(pass, secret, doneTaskHandler))
+	http.HandleFunc("/api/signin", signinHandler(pass, secret))
 }
 
 func nextDateHandle(w http.ResponseWriter, r *http.Request) {
@@ -20,7 +25,7 @@ func nextDateHandle(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	now, err := time.Parse("20060102", r.FormValue("now"))
+	now, err := time.Parse(dateLayout, r.FormValue("now"))
 	if err != nil {
 		w.WriteHeader(http.StatusInternalServerError)
 		w.Write([]byte("Ошибка преобразования " + err.Error()))
@@ -38,5 +43,7 @@ func nextDateHandle(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(http.StatusOK)
-	w.Write([]byte(data))
+	if _, err := w.Write([]byte(data)); err != nil {
+		log.Printf("write response error: %v", err)
+	}
 }

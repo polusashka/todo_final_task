@@ -5,15 +5,12 @@ import (
 	"encoding/hex"
 	"fmt"
 	"net/http"
-	"os"
 
 	"github.com/golang-jwt/jwt/v5"
 )
 
-func auth(next http.HandlerFunc) http.HandlerFunc {
+func auth(pass string, secretKey string, next http.HandlerFunc) http.HandlerFunc {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		pass := os.Getenv("TODO_PASSWORD")
-		secretKey := os.Getenv("JWT_SECRET")
 
 		if len(pass) > 0 {
 

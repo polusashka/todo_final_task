@@ -30,7 +30,7 @@ func AddTask(task *Task) (int64, error) {
 }
 
 func Tasks(limit int) ([]*Task, error) {
-	query := `SELECT * FROM scheduler ORDER BY date ASC LIMIT ?`
+	query := `SELECT id, date, title, comment, repeat FROM scheduler ORDER BY date ASC LIMIT ?`
 	rows, err := db.Query(query, limit)
 	if err != nil {
 		return nil, err
@@ -52,6 +52,10 @@ func Tasks(limit int) ([]*Task, error) {
 			return nil, err
 		}
 		tasks = append(tasks, task)
+	}
+
+	if err = rows.Err(); err != nil {
+		return nil, err
 	}
 
 	return tasks, nil
